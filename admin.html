@@ -103,7 +103,7 @@
                         <input type="hidden" id="prod-id">
                         <div>
                             <label class="text-xs font-semibold">প্রোডাক্টের নাম *</label>
-                            <input type="text" id="prod-name" required placeholder="যেমন: স্মার্ট ওয়াচ" class="w-full border rounded-lg px-3 py-2 text-sm">
+                            <input type="text" id="prod-name" required placeholder="যেমন: মেহরাব শ্যাডো বক্স" class="w-full border rounded-lg px-3 py-2 text-sm">
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
@@ -201,20 +201,44 @@
                     <tbody id="admin-orders-body" class="divide-y"></tbody>
                 </table>
             </section>
+            <p id="admin-status-msg" class="text-xs text-amber-700 hidden"></p>
         </main>
     </div>
 
     <script>
-        const ADMIN_PIN = '2026'; // প্রয়োজনে এখান থেকে নিজের গোপন পাসওয়ার্ড/PIN বদলে নেবেন
+        const ADMIN_PIN = '2026'; // প্রয়োজনে এখান থেকে নিজের পাসওয়ার্ড/PIN বদলে নেবেন
         const SUPABASE_URL = 'https://bewcxidbbsgxamzxfitj.supabase.co';
         const SUPABASE_ANON_KEY = 'Sb_publishable_O8wktWxdfbwzHVMBE2jMMg_98N1rU6o';
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+        let supabaseClient = null;
         let adminProducts = [];
+
+        function initSupabase() {
+            try {
+                if (window.supabase && typeof window.supabase.createClient === 'function') {
+                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                }
+            } catch (err) {
+                console.warn('Supabase init warning:', err);
+            }
+        }
+
+        function setAdminStatus(msg) {
+            const el = document.getElementById('admin-status-msg');
+            if (!el) return;
+            if (!msg) {
+                el.classList.add('hidden');
+                el.textContent = '';
+            } else {
+                el.textContent = msg;
+                el.classList.remove('hidden');
+            }
+        }
 
         function togglePin() {
             const pinInput = document.getElementById('pin-input');
             const eyeIcon = document.getElementById('pin-eye');
+            if (!pinInput || !eyeIcon) return;
             if (pinInput.type === 'password') {
                 pinInput.type = 'text';
                 eyeIcon.classList.remove('fa-eye');
@@ -226,26 +250,36 @@
             }
         }
 
-        function handleLogin() {
-            const input = document.getElementById('pin-input').value.trim();
+        function showLoginError(msg) {
             const errEl = document.getElementById('login-error');
-            if (input === ADMIN_PIN) {
-                try { sessionStorage.setItem('tbt_admin_auth', '1'); } catch (e) {}
-                errEl.classList.add('hidden');
-                showDashboard();
-            } else {
-                errEl.classList.remove('hidden');
-                errEl.innerText = 'ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।';
-            }
+            if (!errEl) return;
+            errEl.textContent = msg;
+            errEl.classList.remove('hidden');
         }
 
-        try {
-            if (sessionStorage.getItem('tbt_admin_auth') === '1') showDashboard();
-        } catch (e) {}
+        function handleLogin() {
+            const pinInput = document.getElementById('pin-input');
+            const errEl = document.getElementById('login-error');
+            const entered = (pinInput ? pinInput.value : '').trim();
+
+            if (!entered) {
+                showLoginError('পাসওয়ার্ড লিখুন।');
+                return;
+            }
+
+            if (entered === ADMIN_PIN) {
+                try { sessionStorage.setItem('tbt_admin_auth', '1'); } catch (e) {}
+                if (errEl) errEl.classList.add('hidden');
+                showDashboard();
+            } else {
+                showLoginError('ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।');
+            }
+        }
 
         function showDashboard() {
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('dashboard').classList.remove('hidden');
+            initSupabase();
             loadAdminData();
         }
 
@@ -267,11 +301,19 @@
         }
 
         async function loadAdminData() {
+            if (!supabaseClient) initSupabase();
+            if (!supabaseClient) {
+                setAdminStatus('Supabase কানেক্ট হয়নি। Settings > API থেকে anon key যাচাই করুন।');
+                return;
+            }
+
             const { data: prods, error: pErr } = await supabaseClient.from('products').select('*').order('id', { ascending: false });
             if (!pErr && prods) {
                 adminProducts = prods;
                 document.getElementById('stat-products').innerText = prods.length;
                 renderAdminProducts(prods);
+            } else if (pErr) {
+                setAdminStatus('Products লোড হয়নি: ' + pErr.message);
             }
 
             const { data: ords, error: oErr } = await supabaseClient.from('orders').select('*').order('id', { ascending: false });
@@ -281,6 +323,8 @@
                 const revenue = ords.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
                 document.getElementById('stat-revenue').innerText = '৳' + revenue;
                 renderAdminOrders(ords);
+            } else if (oErr) {
+                setAdminStatus('Orders লোড হয়নি: ' + oErr.message);
             }
         }
 
@@ -315,30 +359,4 @@
             const p = adminProducts.find(item => item.id === id);
             if (!p) return;
             document.getElementById('form-title').innerText = 'প্রোডাক্ট এডিট করুন #' + p.id;
-            document.getElementById('prod-id').value = p.id;
-            document.getElementById('prod-name').value = p.name;
-            document.getElementById('prod-category').value = p.category;
-            document.getElementById('prod-type').value = p.product_type || 'dropship';
-            document.getElementById('prod-price').value = p.price;
-            document.getElementById('prod-old-price').value = p.old_price || '';
-            document.getElementById('prod-badge').value = p.badge || '';
-            document.getElementById('prod-image').value = p.image_url;
-            document.getElementById('prod-aff-link').value = p.affiliate_link || '';
-            document.getElementById('prod-active').checked = !!p.is_active;
-        }
-
-        function resetProductForm() {
-            document.getElementById('form-title').innerText = 'নতুন প্রোডাক্ট যোগ করুন';
-            document.getElementById('product-form').reset();
-            document.getElementById('prod-id').value = '';
-            document.getElementById('prod-active').checked = true;
-        }
-
-        document.getElementById('product-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const id = document.getElementById('prod-id').value;
-            const payload = {
-                name: document.getElementById('prod-name').value.trim(),
-                category: document.getElementById('prod-category').value,
-                product_type: document.getElementById('prod-type').value,
-                price: parseInt(document.getElementById('prod-price
+            document.getElementById('prod-id').value = 
