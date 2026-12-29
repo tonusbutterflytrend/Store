@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tonu's Butterfly Trend | Fashion, Grocery & Gadgets</title>
+    <!-- Bangla Font: Hind Siliguri -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: 'Hind Siliguri', sans-serif; background-color: #fbf7fd; }
+        .hero-gradient { background: linear-gradient(135deg, #f3e8ff 0%, #fce7f3 50%, #e0e7ff 100%); }
+        .brand-purple { color: #5b1865; }
+        .bg-brand-purple { background-color: #6b21a8; }
+        .bg-brand-purple:hover { background-color: #581c87; }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Top Contact Bar -->
+    <div class="bg-purple-900 text-white text-xs py-2 px-4">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+            <div class="flex flex-wrap items-center gap-4">
+                <span><i class="fa-solid fa-phone mr-1"></i> 01888306520</span>
+                <span><i class="fa-solid fa-envelope mr-1"></i> tonusbutterflytrend@gmail.com</span>
+                <span class="hidden sm:inline"><i class="fa-solid fa-location-dot mr-1"></i> Sonargaon, Narayangonj, Bangladesh</span>
+            </div>
+            <div>সারা বাংলাদেশে ক্যাশ অন ডেলিভারি</div>
+        </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <header class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <!-- Brand Logo -->
+            <a href="#" class="flex items-center gap-3">
+                <!-- আপনার লোগো গিটহাবে logo.jpg নামে আপলোড করলে এখানে দেখাবে -->
+                <img src="logo.jpg" onerror="this.src='https://via.placeholder.com/45/6b21a8/ffffff?text=TBT'" alt="Tonu's Butterfly Trend" class="w-11 h-11 rounded-full object-cover border-2 border-purple-200">
+                <div>
+                    <h1 class="text-lg font-bold brand-purple leading-tight">Tonu's Butterfly Trend</h1>
+                    <p class="text-[11px] text-gray-500">Fashion • Grocery • Gadgets</p>
+                </div>
+            </a>
+
+            <!-- Desktop Menu -->
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-700">
+                <a href="#" onclick="filterCategory('All')" class="hover:text-purple-700">Home</a>
+                <a href="#products" onclick="filterCategory('Fashion')" class="hover:text-purple-700">Fashion</a>
+                <a href="#products" onclick="filterCategory('Grocery')" class="hover:text-purple-700">Grocery</a>
+                <a href="#products" onclick="filterCategory('Gadgets')" class="hover:text-purple-700">Gadgets & Accessories</a>
+                <a href="#contact" class="hover:text-purple-700">Contact</a>
+            </nav>
+
+            <!-- Cart Button -->
+            <button onclick="toggleCart()" class="relative bg-purple-100 text-purple-900 px-4 py-2 rounded-full font-semibold text-sm flex items-center gap-2 hover:bg-purple-200 transition">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span class="hidden sm:inline">কার্ট</span>
+                <span id="cart-count" class="bg-purple-800 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-gradient py-12 md:py-16 px-4 border-b border-purple-100">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-8 items-center">
+            <div class="space-y-5">
+                <span class="inline-block bg-white/80 text-purple-800 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                    Tonu's Butterfly Trend
+                </span>
+                <h2 class="text-3xl md:text-5xl font-bold text-gray-900 leading-tight">
+                    ফ্যাশন, গ্রোসারি ও লেটেস্ট গ্যাজেট এক ছাদের নিচে!
+                </h2>
+                <p class="text-gray-700 text-base md:text-lg">
+                    Fashion • Grocery • Gadgets & Accessories
+                </p>
+                <div class="flex flex-wrap gap-3 pt-2">
+                    <a href="#products" class="bg-brand-purple text-white px-6 py-3 rounded-lg font-semibold shadow-md transition">
+                        এখনই কিনুন (Shop Now)
+                    </a>
+                    <a href="#products" onclick="filterCategory('Gadgets')" class="bg-white text-purple-900 border border-purple-300 px-6 py-3 rounded-lg font-semibold hover:bg-purple-50 transition">
+                        অফার দেখুন (View Offers)
+                    </a>
+                </div>
+                <!-- Trust Badges -->
+                <div class="flex flex-wrap gap-6 pt-4 text-xs md:text-sm font-medium text-gray-700">
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-money-bill-wave text-purple-700 text-lg"></i> ক্যাশ অন ডেলিভারি</div>
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-truck-fast text-purple-700 text-lg"></i> ফাস্ট ডেলিভারি</div>
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-purple-700 text-lg"></i> ১০০% ট্রাস্টেড</div>
+                </div>
+            </div>
+            <div class="hidden md:flex justify-center">
+                <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600&q=80" alt="Shopping" class="rounded-2xl shadow-xl w-full max-w-md object-cover border-4 border-white">
+            </div>
+        </div>
+    </section>
+
+    <!-- Category Navigation Cards -->
+    <section class="max-w-7xl mx-auto px-4 py-12">
+        <h3 class="text-2xl font-bold text-gray-900 mb-6">Category Navigation</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+            <button onclick="filterCategory('Fashion')" class="bg-white p-4 rounded-xl shadow-sm hover:shadow-md transition border border-purple-100 text-center group">
+                <div class="bg-purple-50 h-28 rounded-lg flex items-center justify-center mb-3 text-purple-700 text-4xl group-hover:scale-105 transition">
+                    <i class="fa-solid fa-shirt"></i>
+                </div>
+                <h4 class="font-bold text-sm md:text-base">ফ্যাশন ও লাইফস্টাইল</h4>
+                <p class="text-xs text-gray-500">(Fashion)</p>
+            </button>
+            <button onclick="filterCategory('Grocery')" class="bg-white p-4 rounded-xl shadow-sm hover:shadow-md transition border border-purple-100 text-center group">
+                <div class="bg-green-50 h-28 rounded-lg flex items-center justify-center mb-3 text-green-600 text-4xl group-hover:scale-105 transition">
+                    <i class="fa-solid fa-basket-shopping"></i>
+                </div>
+                <h4 class="font-bold text-sm md:text-base">গ্রোসারি ও নিত্যপ্রয়োজনীয়</h4>
+                <p class="text-xs text-gray-500">(Grocery)</p>
+            </button>
+            <button onclick="filterCategory('Gadgets')" class="bg-white p-4 rounded-xl shadow-sm hover:shadow-md transition border border-purple-100 text-center group">
+                <div class="bg-blue-50 h-28 rounded-lg flex items-center justify-center mb-3 text-blue-600 text-4xl group-hover:scale-105 transition">
+                    <i class="fa-solid fa-headphones"></i>
+                </div>
+                <h4 class="font-bold text-sm md:text-base">স্মার্ট গ্যাজেট ও ইলেকট্রনিক্স</h4>
+                <p class="text-xs text-gray-500">(Gadgets)</p>
+            </button>
+            <button onclick="filterCategory('Accessories')" class="bg-white p-4 rounded-xl shadow-sm hover:shadow-md transition border border-purple-100 text-center group">
+                <div class="bg-pink-50 h-28 rounded-lg flex items-center justify-center mb-3 text-pink-600 text-4xl group-hover:scale-105 transition">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                </div>
+                <h4 class="font-bold text-sm md:text-base">ট্রেন্ডি এক্সেসরিজ</h4>
+                <p class="text-xs text-gray-500">(Accessories)</p>
+            </button>
+        </div>
+    </section>
+
+    <!-- Trending Products Grid -->
+    <section id="products" class="max-w-7xl mx-auto px-4 pb-16">
+        <div class="flex flex-wrap justify-between items-center mb-6 gap-4">
+            <h3 class="text-2xl font-bold text-gray-900">Trending Products</h3>
+            <div class="flex flex-wrap gap-2">
+                <button onclick="filterCategory('All')" class="cat-btn bg-purple-800 text-white px-4 py-1.5 rounded-full text-xs font-semibold">সব</button>
+                <button onclick="filterCategory('Fashion')" class="cat-btn bg-white text-gray-700 border px-4 py-1.5 rounded-full text-xs font-semibold">Fashion</button>
+                <button onclick="filterCategory('Grocery')" class="cat-btn bg-white text-gray-700 border px-4 py-1.5 rounded-full text-xs font-semibold">Grocery</button>
+                <button onclick="filterCategory('Gadgets')" class="cat-btn bg-white text-gray-700 border px-4 py-1.5 rounded-full text-xs font-semibold">Gadgets</button>
+                <button onclick="filterCategory('Accessories')" class="cat-btn bg-white text-gray-700 border px-4 py-1.5 rounded-full text-xs font-semibold">Accessories</button>
+            </div>
+        </div>
+
+        <!-- Product Grid Container -->
+        <div id="product-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+            <p class="col-span-full text-center text-gray-500 py-10">প্রোডাক্ট লোড হচ্ছে...</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="bg-white border-t border-purple-100 py-8 px-4 text-sm text-gray-600">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-4">
+                <span><i class="fa-solid fa-phone text-purple-700 mr-1"></i> 01888306520</span>
+                <span><i class="fa-solid fa-envelope text-purple-700 mr-1"></i> tonusbutterflytrend@gmail.com</span>
+                <span><i class="fa-solid fa-location-dot text-purple-700 mr-1"></i> Sonargaon, Narayangonj, Bangladesh</span>
+            </div>
+            <div class="flex items-center gap-4 text-lg text-purple-800">
+                <a href="#" title="Facebook"><i class="fa-brands fa-facebook"></i></a>
+                <a href="https://wa.me/8801888306520" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+                <span class="text-xs text-gray-500">আপনার বিশ্বস্ত অনলাইন শপিং পার্টনার</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart & Checkout Slide-out Drawer -->
+    <div id="cart-drawer" class="fixed inset-0 bg-black/50 z-50 hidden justify-end">
+        <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
+            <div class="p-4 border-b flex justify-between items-center bg-purple-50">
+                <h3 class="font-bold text-lg text-purple-900">আপনার অর্ডার কার্ট</h3>
+                <button onclick="toggleCart()" class="text-gray-600 hover:text-red-600 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="p-4 overflow-y-auto flex-1 space-y-4">
+                <div id="cart-items" class="space-y-3"></div>
+
+                <!-- Order Form -->
+                <form id="order-form" class="border-t pt-4 space-y-3">
+                    <h4 class="font-bold text-gray-800">ডেলিভারি ও পেমেন্ট তথ্য</h4>
+                    <input type="text" id="cust-name" required placeholder="আপনার পুরো নাম" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <input type="tel" id="cust-phone" required placeholder="মোবাইল নম্বর (যেমন: 018...)" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <textarea id="cust-address" required placeholder="সম্পূর্ণ ঠিকানা (বাসা, রোড, এলাকা)" rows="2" class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+                    
+                    <select id="delivery-area" onchange="updateTotal()" class="w-full border rounded-lg px-3 py-2 text-sm">
+                        <option value="inside_dhaka">নারায়ণগঞ্জ / ঢাকার ভেতরে (৳৬০)</option>
+                        <option value="outside_dhaka">ঢাকার বাইরে সারা বাংলাদেশ (৳১২০)</option>
+                    </select>
+
+                    <!-- Payment Method Selection -->
+                    <div class="bg-purple-50 p-3 rounded-lg space-y-2 border border-purple-200">
+                        <label class="block text-xs font-bold text-purple-900">পেমেন্ট মেথড বেছে নিন:</label>
+                        <select id="payment-method" onchange="togglePaymentInfo()" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+                            <option value="cod">ক্যাশ অন ডেলিভারি (পণ্য হাতে পেয়ে টাকা দিন)</option>
+                            <option value="bkash">bKash Send Money (01888306520)</option>
+                            <option value="nagad">Nagad Send Money (01888306520)</option>
+                        </select>
+
+                        <div id="payment-details" class="hidden text-xs text-gray-700 space-y-2 pt-1">
+                            <p class="font-semibold text-pink-700">পার্সোনাল নম্বর: <span class="text-base select-all">01888306520</span></p>
+                            <p>টাকা পাঠিয়ে নিচের বক্সে Transaction ID (TrxID) লিখুন:</p>
+                            <input type="text" id="trx-id" placeholder="যেমন: 9X7A2B1C" class="w-full border rounded px-2 py-1.5 bg-white">
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between font-bold text-base pt-2 border-t">
+                        <span>সর্বমোট বিল:</span>
+                        <span class="text-purple-800">৳<span id="cart-total">0</span></span>
+                    </div>
+
+                    <button type="submit" id="submit-btn" class="w-full bg-brand-purple text-white py-3 rounded-lg font-bold shadow hover:opacity-95 transition">
+                        অর্ডার কনফার্ম করুন
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Supabase Connection
+        const SUPABASE_URL = 'https://bewcxidbbsgxamzxfitj.supabase.co';
+        const SUPABASE_ANON_KEY = 'Sb_publishable_O8wktWxdfbwzHVMBE2jMMg_98N1rU6o';
+        
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Fallback demo products if Supabase table is empty or unreachable
+        let products = [
+            { id: 1, name: 'প্রিমিয়াম স্মার্টওয়াচ', category: 'Gadgets', price: 1250, old_price: 1500, badge: 'Dropship Hot', product_type: 'dropship', image_url: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80' },
+            { id: 2, name: 'ট্রেন্ডি পাঞ্জাবি ও কুর্তি', category: 'Fashion', price: 850, old_price: 1200, badge: 'Top Pick', product_type: 'dropship', image_url: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=400&q=80' },
+            { id: 3, name: 'ওয়্যারলেস ইয়ারবাডস', category: 'Gadgets', price: 950, old_price: 1400, badge: 'Best Seller', product_type: 'dropship', image_url: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=400&q=80' },
+            { id: 4, name: 'ফ্যাশনেবল ক্রস বডি ব্যাকপ্যাক', category: 'Accessories', price: 550, old_price: 750, badge: 'New Arrival', product_type: 'dropship', image_url: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&q=80' },
+            { id: 5, name: 'অর্গানিক গ্রোসারি কম্বো', category: 'Grocery', price: 480, old_price: 550, badge: 'Trending', product_type: 'dropship', image_url: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&q=80' }
+        ];
+
+        let cart = [];
+
+        async function loadProducts() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('products')
+                    .select('*')
+                    .eq('is_active', true);
+                if (!error && data && data.length > 0) {
+                    products = data;
+                }
+            } catch (err) {
+                console.error('Supabase load error:', err);
+            }
+            renderProducts(products);
+        }
+
+        function renderProducts(list) {
+            const grid = document.getElementById('product-grid');
+            if (!list.length) {
+                grid.innerHTML = '<p class="col-span-full text-center text-gray-500 py-10">এই ক্যাটাগরিতে কোনো প্রোডাক্ট পাওয়া যায়নি।</p>';
+                return;
+            }
+            grid.innerHTML = list.map(p => `
+                <div class="bg-white rounded-xl shadow-sm hover:shadow-md transition border border-purple-50 overflow-hidden flex flex-col">
+                    <div class="relative aspect-square bg-gray-100">
+                        <img src="${p.image_url}" alt="${p.name}" class="w-full h-full object-cover">
+                        ${p.badge ? `<span class="absolute top-2 right-2 bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">${p.badge}</span>` : ''}
+                    </div>
+                    <div class="p-3 flex flex-col flex-1 justify-between">
+                        <div>
+                            <p class="text-[11px] text-purple-600 font-semibold">${p.category}</p>
+                            <h4 class="font-bold text-sm text-gray-900 line-clamp-2">${p.name}</h4>
+                        </div>
+                        <div class="mt-3">
+                            <div class="flex items-baseline gap-2 mb-2">
+                                <span class="text-purple-900 font-bold text-base">৳${p.price}</span>
+                                ${p.old_price ? `<span class="text-gray-400 text-xs line-through">৳${p.old_price}</span>` : ''}
+                            </div>
+                            ${p.product_type === 'affiliate' && p.affiliate_link 
+                                ? `<a href="${p.affiliate_link}" target="_blank" class="block text-center w-full bg-orange-500 text-white text-xs font-bold py-2 rounded-lg hover:bg-orange-600">অফারটি দেখুন</a>`
+                                : `<button onclick="addToCart(${p.id})" class="w-full bg-brand-purple text-white text-xs font-bold py-2 rounded-lg transition">অর্ডার করুন</button>`
+                            }
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterCategory(cat) {
+            if (cat === 'All') renderProducts(products);
+            else renderProducts(products.filter(p => p.category === cat));
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+            const existing = cart.find(item => item.id === id);
+            if (existing) existing.qty += 1;
+            else cart.push({ ...product, qty: 1 });
+            updateCartUI();
+            toggleCart(true);
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            document.getElementById('cart-count').innerText = cart.reduce((sum, i) => sum + i.qty, 0);
+            const container = document.getElementById('cart-items');
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500 text-sm py-4
